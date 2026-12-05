@@ -34,7 +34,7 @@
     var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
     var text = reason === "budget"
       ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
-      : "Join LearnWow to unlock all 40+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+      : "Join LearnWow to unlock all 50+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
     var box = document.createElement("div");
     box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
     var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
@@ -67,7 +67,7 @@
       nudged = true;
       var n = document.createElement("div");
       n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
-      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 40+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 50+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
       n.querySelector("button").onclick = function () { n.remove(); };
       (document.body || document.documentElement).appendChild(n);
       setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
@@ -201,6 +201,34 @@ button{font-family:inherit;cursor:pointer}
 .dots span{display:inline-block;width:12px;height:12px;margin:0 5px;border-radius:50%;background:var(--accent);animation:bob .9s infinite}
 .dots span:nth-child(2){animation-delay:.15s;background:var(--sky)}.dots span:nth-child(3){animation-delay:.3s;background:var(--gold)}
 @keyframes bob{50%{transform:translateY(-10px)}}
+/* moving hourglass (Learn...Wow! waiting indicator) */
+.hg{display:inline-block;width:40px;height:56px;position:relative;animation:hgflip 2.4s ease-in-out infinite;flex:none}
+.hg:before,.hg:after{content:"";position:absolute;left:0;width:40px;height:26px;border:3px solid var(--gold);box-sizing:border-box}
+.hg:before{top:0;border-radius:4px 4px 50% 50%/4px 4px 100% 100%;background:linear-gradient(var(--accent),var(--accent)) center bottom/100% 0 no-repeat;animation:hgdrain 2.4s linear infinite}
+.hg:after{bottom:0;border-radius:50% 50% 4px 4px/100% 100% 4px 4px;background:linear-gradient(var(--accent),var(--accent)) center bottom/100% 0 no-repeat;animation:hgfill 2.4s linear infinite}
+.hg-sm{transform:scale(.5);margin:-14px -10px;animation-name:hgflipsm}
+@keyframes hgdrain{0%{background-size:100% 70%}80%,100%{background-size:100% 0}}
+@keyframes hgfill{0%{background-size:100% 0}80%,100%{background-size:100% 70%}}
+@keyframes hgflip{0%,80%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes hgflipsm{0%,80%{transform:scale(.5) rotate(0)}100%{transform:scale(.5) rotate(180deg)}}
+.qwait,.explain .wait{display:flex;align-items:center;gap:10px}
+/* realistic AI image */
+.img-card img.zoomable{cursor:zoom-in}
+.ai-btn{display:block;width:100%;margin-top:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:10px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
+.ai-btn:hover{background:rgba(251,191,36,.1)}
+.ai-wait{display:flex;align-items:center;gap:12px;margin-top:10px;color:var(--soft);font-size:14px;font-style:italic}
+.ai-box{margin-top:12px}
+.ai-label{font-size:12.5px;color:var(--gold);margin:6px 0 8px;font-weight:600}
+.ai-dl{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.ai-note{font-size:13px;color:var(--soft);margin-top:8px}
+/* tap to enlarge: opens right where the picture is */
+.lwlb{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.93);display:none;z-index:99999;padding:0 12px}
+.lwlb-in{position:relative;max-width:1100px;margin:0 auto;padding:52px 0 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lwlb img{width:100%;height:auto;border-radius:10px}
+.lwlb .x{position:absolute;top:4px;right:0;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:30px;cursor:pointer;line-height:1}
+.lwlb .lbl{color:var(--gold);font-size:13px;font-weight:600}
+.lwlb .dl{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+
 .views{display:flex;gap:6px;flex-wrap:wrap;padding:10px 2px 0}
 .views button{flex:1;min-width:130px;border:1px solid var(--line);background:var(--card2);color:var(--soft);border-radius:9px;padding:10px 12px;font-weight:700;font-size:14px;min-height:44px}
 .views button.on{background:var(--accent);color:#000;border-color:var(--accent)}
@@ -420,7 +448,7 @@ button{font-family:inherit;cursor:pointer}
   <div class="board-wrap">
     <div class="board">
       <svg id="svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" aria-label="Engineering diagram screen"></svg>
-      <div class="thinking" id="thinking"><div id="thinkText">Thinking...</div><div class="dots"><span></span><span></span><span></span></div></div>
+      <div class="thinking" id="thinking"><span class="hg" aria-hidden="true"></span><div id="thinkText">Thinking...</div></div>
     </div>
     <div class="views" id="views" role="group" aria-label="Views">
       <button data-v="0" disabled>Cutaway</button>
@@ -462,7 +490,12 @@ button{font-family:inherit;cursor:pointer}
     <div class="side hide" id="side">
       <div class="card terms hide" id="termsCard"><h3>Key Words</h3><div id="terms"></div></div>
       <div class="card terms fxcard hide" id="fxCard"><h3>Formulas Explained</h3><div id="fxList"></div></div>
-      <div class="card img-card hide" id="imgCard"><h3>The real thing</h3><img id="img" alt=""><p class="credit" id="credit"></p></div>
+      <div class="card img-card hide" id="imgCard"><h3 id="imgHead">The real thing</h3><img id="img" class="zoomable hide" alt="" title="Tap to see it bigger"><p class="credit" id="credit"></p>
+        <button type="button" class="ai-btn hide" id="aiBtn">&#10024; See a Realistic AI Image</button>
+        <div class="ai-wait hide" id="aiWait"><span class="hg hg-sm" aria-hidden="true"></span><span>Making a realistic picture (about 30 seconds)&hellip;</span></div>
+        <div class="ai-box hide" id="aiBox"><img id="aiImg" class="zoomable" alt="" title="Tap to see it bigger"><p class="ai-label">AI illustration, not a real photo</p><button type="button" class="ai-dl" id="aiDl">&#11015; Download Picture</button></div>
+        <p class="ai-note hide" id="aiNote"></p>
+      </div>
       <div class="card fact hide" id="factCard"><h3>Didja Know?</h3><p id="fact"></p></div>
       <div class="card myth hide" id="mythCard"><h3>Common misconception</h3><p id="myth"></p></div>
       <div class="card fact hide" id="whereCard"><h3>Where You'll Find It</h3><ul id="whereList" style="margin:6px 0 0;padding-left:20px;line-height:1.5"></ul></div>
@@ -494,6 +527,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div class="toast" id="toast"></div>
 
+<div class="lwlb" id="lwlb"><div class="lwlb-in" id="lwlbIn"><button class="x" aria-label="Close" id="lwlbX">&times;</button><img id="lwlbImg" alt=""><div class="lbl hide" id="lwlbLbl">AI illustration, not a real photo</div><button class="dl hide" id="lwlbDl">&#11015; Download Picture</button></div></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -593,7 +627,7 @@ async function moreQs(key, label){
   const sets = qSets[key] || (qSets[key] = []);
   // already have the next set from before: just show it
   if (qIdx[key] !== undefined && qIdx[key] + 1 < sets.length) { qIdx[key]++; return paintQs(key); }
-  const row = $("qrow"); if (row) row.innerHTML = '<div class="qwait">Thinking of good questions about ' + label.replace(/[<>&]/g, "") + '…</div>';
+  const row = $("qrow"); if (row) row.innerHTML = '<div class="qwait"><span class="hg hg-sm" aria-hidden="true"></span><span>Thinking of good questions about ' + label.replace(/[<>&]/g, "") + '…</span></div>';
   const skip = sets.flat().join(" | ");
   try {
     const r = await fetch("/api/ask?part=starters&topic=" + encodeURIComponent(label) + "&skip=" + encodeURIComponent(skip));
@@ -1203,6 +1237,7 @@ function render(opts){
     if (Array.isArray(L.where_found) && L.where_found.length) { $("whereList").innerHTML = ""; L.where_found.slice(0, 3).forEach(x => { const li = document.createElement("li"); li.textContent = String(x); $("whereList").appendChild(li); }); $("whereCard").classList.remove("hide"); $("side").classList.remove("hide"); }
     if (L.if_broke) { $("broke").textContent = L.if_broke; $("brokeCard").classList.remove("hide"); $("side").classList.remove("hide"); }
     if (L.misconception) { $("myth").textContent = L.misconception; $("mythCard").classList.remove("hide"); $("side").classList.remove("hide"); }
+    resetAiImage(L);
     if (L.image_query) loadImage(L.image_query);
 
     const row = $("deeper"); row.innerHTML = "";
@@ -1584,7 +1619,7 @@ $("bExplain").onclick = async () => {
   explainFor = g; $("bExplain").textContent = "📖 Hide explanation";
   box.classList.remove("hide");
   if (g._explain) { renderExplain(g._explain); return; }
-  box.innerHTML = '<div class="wait">Explaining this figure… this takes a few seconds the first time.</div>';
+  box.innerHTML = '<div class="wait"><span class="hg hg-sm" aria-hidden="true"></span><span>Explaining this figure… this takes a few seconds the first time.</span></div>';
   const seen = new Set(), words = [];
   const add = w => { w = String(w || "").replace(/\s+/g, " ").trim(); if (w.length < 2 || /^[\d\s.,%:-]+$/.test(w) || /^fig(ure)?\.?\s*\d/i.test(w) || seen.has(w.toLowerCase())) return; seen.add(w.toLowerCase()); words.push(w.slice(0, 50)); };
   (g._legend || []).forEach(l => add(l.symbol));
@@ -1800,12 +1835,70 @@ async function loadImage(q){
     const d = await r.json();
     if (!d.image) return;
     const img = $("img");
-    img.onload = () => { $("imgCard").classList.remove("hide"); $("side").classList.remove("hide"); };
-    img.onerror = () => $("imgCard").classList.add("hide");
+    img.onload = () => { img.classList.remove("hide"); $("imgHead").textContent = "The real thing"; $("imgCard").classList.remove("hide"); $("side").classList.remove("hide"); };
+    img.onerror = () => { img.classList.add("hide"); $("credit").textContent = ""; if (!aiPrompt) $("imgCard").classList.add("hide"); };
     img.alt = d.image.title || q; img.src = d.image.src;
     $("credit").textContent = `${d.image.title ? d.image.title + " · " : ""}Credit: ${d.image.credit} · ${d.image.license} · ${d.image.source}`;
   } catch(e) {}
 }
+
+
+/* ---------- realistic AI image (Gemini, made only when tapped) ---------- */
+let aiPrompt = "", aiPic = null, aiTitle = "";
+function resetAiImage(L){
+  aiPrompt = String((L && L.ai_image) || "").trim(); aiPic = null; aiTitle = String((L && L.title) || "picture");
+  $("img").classList.add("hide"); $("img").removeAttribute("src"); $("credit").textContent = "";
+  $("aiBox").classList.add("hide"); $("aiWait").classList.add("hide"); $("aiNote").classList.add("hide");
+  $("aiBtn").classList.toggle("hide", !aiPrompt); $("aiBtn").disabled = false;
+  if (aiPrompt) { $("imgHead").textContent = "A realistic look"; $("imgCard").classList.remove("hide"); $("side").classList.remove("hide"); }
+}
+async function makeAiImage(){
+  if (!aiPrompt) return;
+  const btn = $("aiBtn"); btn.classList.add("hide"); $("aiNote").classList.add("hide"); $("aiWait").classList.remove("hide");
+  try {
+    const r = await fetch("/api/aiimage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: aiPrompt }) });
+    const d = await r.json().catch(() => ({}));
+    $("aiWait").classList.add("hide");
+    if (!r.ok || !d.data) { $("aiNote").textContent = d.error || "The picture couldn't be made this time."; $("aiNote").classList.remove("hide"); btn.textContent = "✨ Try the Realistic AI Image again"; btn.classList.remove("hide"); return; }
+    aiPic = { type: d.type, data: d.data };
+    $("aiImg").alt = "AI illustration: " + aiTitle;
+    $("aiImg").src = "data:" + d.type + ";base64," + d.data;
+    $("aiBox").classList.remove("hide");
+  } catch(e) {
+    $("aiWait").classList.add("hide"); $("aiNote").textContent = "The picture couldn't be made this time."; $("aiNote").classList.remove("hide"); btn.classList.remove("hide");
+  }
+}
+function downloadAiImage(){
+  if (!aiPic) return;
+  const bytes = Uint8Array.from(atob(aiPic.data), c => c.charCodeAt(0));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: aiPic.type }));
+  a.download = (aiTitle.replace(/[^a-z0-9 _-]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 60) || "how-it-works") + "-ai-image." + (aiPic.type.indexOf("jpeg") > -1 ? "jpg" : "png");
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$("aiBtn").onclick = makeAiImage;
+window.lwResetAiImage = resetAiImage;   // handy for testing
+$("aiDl").onclick = downloadAiImage;
+
+/* ---------- tap any picture to see it bigger (opens where the picture is) ---------- */
+function openBig(el, isAi){
+  if (!el || !el.src) return;
+  const lb = $("lwlb");
+  $("lwlbImg").src = el.src; $("lwlbImg").alt = el.alt || "";
+  $("lwlbLbl").classList.toggle("hide", !isAi); $("lwlbDl").classList.toggle("hide", !isAi);
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  lb.style.height = Math.max(document.documentElement.scrollHeight, top + 1400) + "px";
+  $("lwlbIn").style.marginTop = Math.max(0, top - 60) + "px";
+  lb.style.display = "block";
+}
+function closeBig(){ $("lwlb").style.display = "none"; }
+$("img").addEventListener("click", () => openBig($("img"), false));
+$("aiImg").addEventListener("click", () => openBig($("aiImg"), true));
+$("lwlbX").onclick = closeBig;
+$("lwlbImg").onclick = closeBig;
+$("lwlb").addEventListener("click", e => { if (e.target.id === "lwlb" || e.target.id === "lwlbIn") closeBig(); });
+$("lwlbDl").onclick = downloadAiImage;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); });
 
 /* ---------- welcome ---------- */
 // The intro waits until the board is actually on screen, so it isn't missed while someone reads the top of the page.
