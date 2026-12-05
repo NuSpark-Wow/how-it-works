@@ -221,6 +221,14 @@ button{font-family:inherit;cursor:pointer}
 .ai-label{font-size:12.5px;color:var(--gold);margin:6px 0 8px;font-weight:600}
 .ai-dl{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .ai-note{font-size:13px;color:var(--soft);margin-top:8px}
+.ai-tweak{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ai-tweak label{display:block;font-size:13.5px;font-weight:700;color:var(--soft);margin-bottom:6px}
+.ai-trow{display:flex;gap:8px}
+.ai-trow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);padding:9px 10px;font:inherit;font-size:16px;outline:none}
+.ai-trow input:focus{border-color:var(--gold)}
+.ai-trow button{flex:none;border:0;border-radius:10px;background:var(--gold);color:#000;font-weight:800;padding:0 14px;cursor:pointer}
+.ai-trow button:disabled{opacity:.5}
+.ai-hint{font-size:12px;color:var(--soft);margin-top:5px;opacity:.85}
 /* tap to enlarge: opens right where the picture is */
 .lwlb{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.93);display:none;z-index:99999;padding:0 12px}
 .lwlb-in{position:relative;max-width:1100px;margin:0 auto;padding:52px 0 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -493,7 +501,9 @@ button{font-family:inherit;cursor:pointer}
       <div class="card img-card hide" id="imgCard"><h3 id="imgHead">The real thing</h3><img id="img" class="zoomable hide" alt="" title="Tap to see it bigger"><p class="credit" id="credit"></p>
         <button type="button" class="ai-btn hide" id="aiBtn">&#10024; See a Realistic AI Image</button>
         <div class="ai-wait hide" id="aiWait"><span class="hg hg-sm" aria-hidden="true"></span><span>Making a realistic picture (about 30 seconds)&hellip;</span></div>
-        <div class="ai-box hide" id="aiBox"><img id="aiImg" class="zoomable" alt="" title="Tap to see it bigger"><p class="ai-label">AI illustration, not a real photo</p><button type="button" class="ai-dl" id="aiDl">&#11015; Download Picture</button></div>
+        <div class="ai-box hide" id="aiBox"><img id="aiImg" class="zoomable" alt="" title="Tap to see it bigger"><p class="ai-label">AI illustration, not a real photo</p><button type="button" class="ai-dl" id="aiDl">&#11015; Download Picture</button>
+          <div class="ai-tweak"><label for="aiChange">Change the picture?</label><div class="ai-trow"><input type="text" id="aiChange" maxlength="200" autocomplete="off"><button type="button" id="aiTweakBtn">Update</button></div><div class="ai-hint">Examples: show it from the side &middot; zoom in on the engine &middot; put it at a construction site</div></div>
+        </div>
         <p class="ai-note hide" id="aiNote"></p>
       </div>
       <div class="card fact hide" id="factCard"><h3>Didja Know?</h3><p id="fact"></p></div>
@@ -1846,7 +1856,7 @@ async function loadImage(q){
 /* ---------- realistic AI image (Gemini, made only when tapped) ---------- */
 let aiPrompt = "", aiPic = null, aiTitle = "";
 function resetAiImage(L){
-  aiPrompt = String((L && L.ai_image) || "").trim(); aiPic = null; aiTitle = String((L && L.title) || "picture");
+  aiPrompt = String((L && L.ai_image) || "").trim(); aiPic = null; aiTweaks = 0; aiTitle = String((L && L.title) || "picture");
   $("img").classList.add("hide"); $("img").removeAttribute("src"); $("credit").textContent = "";
   $("aiBox").classList.add("hide"); $("aiWait").classList.add("hide"); $("aiNote").classList.add("hide");
   $("aiBtn").classList.toggle("hide", !aiPrompt); $("aiBtn").disabled = false;
@@ -1879,6 +1889,24 @@ function downloadAiImage(){
 $("aiBtn").onclick = makeAiImage;
 window.lwResetAiImage = resetAiImage;   // handy for testing
 $("aiDl").onclick = downloadAiImage;
+let aiTweaks = 0;
+async function tweakAiImage(){
+  const change = $("aiChange").value.trim();
+  if (!change || !aiPic) return;
+  if (aiTweaks >= 4) { $("aiNote").textContent = "That's the most changes for one picture. Ask a new question for a fresh one."; $("aiNote").classList.remove("hide"); return; }
+  const btn = $("aiTweakBtn"); btn.disabled = true; $("aiNote").classList.add("hide"); $("aiWait").classList.remove("hide");
+  try {
+    const r = await fetch("/api/aiimage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: aiPrompt, edit: aiPic, change }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.data) throw new Error(d.error || "That change couldn't be made this time.");
+    aiPic = { type: d.type, data: d.data }; aiTweaks++;
+    $("aiImg").src = "data:" + d.type + ";base64," + d.data;
+    $("aiChange").value = "";
+  } catch(e) { $("aiNote").textContent = e.message; $("aiNote").classList.remove("hide"); }
+  $("aiWait").classList.add("hide"); btn.disabled = false;
+}
+$("aiTweakBtn").onclick = tweakAiImage;
+$("aiChange").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tweakAiImage(); } });
 
 /* ---------- tap any picture to see it bigger (opens where the picture is) ---------- */
 function openBig(el, isAi){
