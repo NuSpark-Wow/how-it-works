@@ -22,17 +22,23 @@ module.exports = async (req, res) => {
   const prompt = String(body.prompt || "").replace(/\s+/g, " ").trim().slice(0, 1500);
   if (prompt.length < 10 || BAD.test(prompt)) return json(res, 400, { error: "No picture to make for this one." });
 
-  const text = prompt + "\n\nPhotorealistic and technically accurate. Show the parts in their true positions. Absolutely no text, labels, letters, numbers, logos or watermarks anywhere in the picture. No people. Family-friendly.";
+  const change = String(body.change || "").replace(/\s+/g, " ").trim().slice(0, 400);
+  const edit = body.edit && /^image\/(png|jpeg|webp)$/.test(String(body.edit.type || "")) && body.edit.data ? body.edit : null;
+  if (change && BAD.test(change)) return json(res, 400, { error: "That change can't be made." });
+  const rules = "Photorealistic and technically accurate, in full natural color (not black and white, not a sketch). Show the parts in their true positions. Absolutely no text, labels, letters, numbers, logos or watermarks anywhere in the picture. No people. Family-friendly.";
+  const parts = edit && change
+    ? [{ text: `Edit this picture. Make this change: ${change}\nKeep everything else the same unless the change says otherwise. The picture shows: ${prompt}\n${rules}` }, { inline_data: { mime_type: edit.type, data: edit.data } }]
+    : [{ text: prompt + "\n\n" + rules }];
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"] } }),
+      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["TEXT", "IMAGE"] } }),
     });
     const data = await r.json();
     if (!r.ok) { console.error("gemini error:", JSON.stringify(data).slice(0, 400)); return json(res, 502, { error: "The picture couldn't be made this time. Please try again." }); }
-    const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-    const img = parts.map(p => p.inlineData || p.inline_data).find(d => d && d.data);
+    const outParts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    const img = outParts.map(p => p.inlineData || p.inline_data).find(d => d && d.data);
     if (!img) return json(res, 200, { declined: true, error: "The picture AI couldn't make this one. Try again, or try another topic." });
     return json(res, 200, { type: img.mimeType || img.mime_type || "image/png", data: img.data });
   } catch (e) {
