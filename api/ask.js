@@ -61,6 +61,7 @@ OTHER FIELDS (lectures only):
 - "surprising": a "Didja know?" fact: one fun, surprising, true fact about how it works today (1-2 sentences). Do not start it with "Didja know".
 - "misconception": one common misconception and the truth (1-2 sentences), or "".
 - "image_query": 2-4 plain, literal search words for a real photo of the thing, or "" if a photo would not help.
+- "ai_image": a picture description for a separate picture AI that makes ONE realistic image of the thing, or "" if a picture would not help. Write 1-3 sentences: the exact object, the most revealing view (usually a realistic cutaway or see-through view showing the main parts you named, in their true positions), the setting, and soft studio lighting. Photorealistic, accurate, no people, no brand names or logos, and NO text, labels, letters or numbers in the picture. If the learner attached a photo, describe a realistic image of the same kind of object they showed.
 - "deeper": exactly 3 smart follow-up how-it-works questions.
 - "where_found": "Where You'll Find It": exactly 3 everyday places this technology hides in daily life, each a short phrase (under 12 words) naming the place and how it is used there (for example "In your phone: GPS pins your spot on the map"). Real, well-known uses only.
 - "if_broke": "What If It Broke?": 2-3 plain sentences on which part usually fails or wears out first, why it fails, and the first sign you would notice. General knowledge only; no repair steps, no safety-risky advice.
@@ -127,7 +128,7 @@ const LECTURE_TOOL = {
     title: { type: "string" },
     answer: { type: "array", items: { type: "object", properties: { heading: { type: "string" }, text: { type: "string" } } } },
     terms: { type: "array", items: { type: "object", properties: { word: { type: "string" }, meaning: { type: "string" } } } },
-    surprising: { type: "string" }, misconception: { type: "string" }, image_query: { type: "string" },
+    surprising: { type: "string" }, misconception: { type: "string" }, image_query: { type: "string" }, ai_image: { type: "string" },
     where_found: { type: "array", items: { type: "string" } }, if_broke: { type: "string" },
     deeper: { type: "array", items: { type: "string" } }
   }, required: ["type", "title", "answer"] }
@@ -313,7 +314,7 @@ function cleanSvg(svg) {
 }
 
 async function safetyCheck(question, lec) {
-  const text = [lec.title, ...lec.answer.map(a => a.text), lec.surprising, lec.misconception, lec.image_query].join("\n");
+  const text = [lec.title, ...lec.answer.map(a => a.text), lec.surprising, lec.misconception, lec.image_query, lec.ai_image].join("\n");
   const data = await anthropic({
     model: CHECK_MODEL, max_tokens: 20, thinking: { type: "disabled" },
     system: "You review content for a general-audience educational website for adults that explains how technology works. Reply with exactly one word: SAFE or UNSAFE. UNSAFE only for sexual content, step-by-step instructions that could cause serious harm (weapons, drugs, hacking, dangerous chemistry), hate or harassment, or encouragement of self-harm. Normal education about history, war, medicine, the body, science, money, politics or religion explained neutrally is SAFE.",
